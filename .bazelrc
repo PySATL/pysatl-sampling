@@ -1,0 +1,19 @@
+common --enable_platform_specific_config
+build:macos --extra_toolchains=@llvm_toolchain//:all
+build:macos --macos_minimum_os=14.0
+build:linux --extra_toolchains=@llvm_toolchain//:all
+build:windows --cxxopt=/std:c++latest
+build --incompatible_strict_action_env
+build:macos --spawn_strategy=sandboxed
+build:linux --spawn_strategy=sandboxed
+build --sandbox_default_allow_network=false
+test --test_output=errors
+build:opt -c opt
+build:dbg -c dbg
+build:asan --copt=-fsanitize=address --linkopt=-fsanitize=address --copt=-fno-omit-frame-pointer
+build:ubsan --copt=-fsanitize=undefined --linkopt=-fsanitize=undefined --linkopt=-fsanitize-link-c++-runtime --copt=-fno-sanitize-recover=all
+build:tsan --copt=-fsanitize=thread --linkopt=-fsanitize=thread
+coverage --combined_report=lcov
+coverage --experimental_use_llvm_covmap
+coverage --experimental_generate_llvm_lcov
+coverage --copt=-fcoverage-compilation-dir=/proc/self/cwd

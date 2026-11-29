@@ -1,0 +1,23 @@
+load("@rules_cc//cc:defs.bzl", "cc_test")
+
+cc_test(
+    name = "unuran-sampling-legacy-comparison-test",
+    size = "small",
+    srcs = ["legacy_dgt_test.cc"],
+    data = select({
+        "@platforms//os:macos": [
+            "@llvm_toolchain_llvm//:lib/clang/19/lib/darwin/libclang_rt.asan_osx_dynamic.dylib",
+            "@llvm_toolchain_llvm//:lib/clang/19/lib/darwin/libclang_rt.tsan_osx_dynamic.dylib",
+            "@llvm_toolchain_llvm//:lib/clang/19/lib/darwin/libclang_rt.ubsan_osx_dynamic.dylib",
+        ],
+        "//conditions:default": [],
+    }),
+    linkopts = select({
+        "@platforms//os:macos": ["-Wl,-rpath,@loader_path/unuran-sampling-legacy-comparison-test.runfiles/toolchains_llvm++llvm+llvm_toolchain_llvm/lib/clang/19/lib/darwin"],
+        "//conditions:default": [],
+    }),
+    deps = [
+        "//tests:replay_support",
+        "@googletest//:gtest_main",
+    ],
+)
