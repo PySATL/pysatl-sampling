@@ -3,7 +3,7 @@
 #include <span>
 #include <vector>
 
-#include "tests/replay.h"
+#include "tests/legacy_test_support.h"
 #include "gtest/gtest.h"
 
 namespace test::legacy_comparison {

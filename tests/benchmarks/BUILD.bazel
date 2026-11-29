@@ -5,7 +5,7 @@ cc_binary(
     testonly = True,
     srcs = ["sampling_benchmark.cc"],
     deps = [
-        "//tests:replay_support",
+        "//tests:legacy_test_support",
         "@google_benchmark//:benchmark_main",
     ],
 )

@@ -17,7 +17,7 @@ cc_test(
         "//conditions:default": [],
     }),
     deps = [
-        "//tests:replay_support",
+        "//tests:legacy_test_support",
         "@googletest//:gtest_main",
     ],
 )

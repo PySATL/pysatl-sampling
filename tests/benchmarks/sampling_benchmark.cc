@@ -1,7 +1,7 @@
 #include <array>
 
 #include "benchmark/benchmark.h"
-#include "tests/replay.h"
+#include "tests/legacy_test_support.h"
 
 namespace test::benchmarks {
 namespace {

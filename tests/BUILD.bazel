@@ -1,9 +1,9 @@
 load("@rules_cc//cc:defs.bzl", "cc_library")
 
 cc_library(
-    name = "replay_support",
+    name = "legacy_test_support",
     testonly = True,
-    hdrs = ["replay.h"],
+    hdrs = ["legacy_test_support.h"],
     visibility = [
         "//tests/benchmarks:__pkg__",
         "//tests/legacy_comparison:__pkg__",
