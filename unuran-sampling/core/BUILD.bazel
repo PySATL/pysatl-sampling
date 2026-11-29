@@ -1,0 +1,8 @@
+package(default_visibility = [
+    "//tests:__subpackages__",
+    "//unuran-sampling/api:__subpackages__",
+    "//unuran-sampling/distr:__subpackages__",
+    "//unuran-sampling/methods:__subpackages__",
+    "//unuran-sampling/numerics:__subpackages__",
+    "//unuran-sampling/urng:__subpackages__",
+])

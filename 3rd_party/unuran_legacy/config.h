@@ -1,0 +1,43 @@
+/* Fixed feature set for the test-only C99 oracle. */
+#pragma once
+#define HAVE_DECL_DBL_MAX 1
+#define HAVE_DECL_HUGE_VAL 1
+#define HAVE_DECL_HYPOT 1
+#define HAVE_DECL_INFINITY 1
+#define HAVE_DECL_ISFINITE 1
+#define HAVE_DECL_ISINF 1
+#define HAVE_DECL_ISNAN 1
+#define HAVE_DECL_LOG1P 1
+#define HAVE_DECL_SIGNAL 1
+#define HAVE_DECL_SNPRINTF 1
+#define HAVE_DECL_VSNPRINTF 1
+#define HAVE_DIVIDE_BY_ZERO 1
+#define HAVE_FLOAT_H 1
+#define HAVE_FLOOR 1
+#define HAVE_IEEE_COMPARISONS 1
+#define HAVE_INTTYPES_H 1
+#define HAVE_LIBM 1
+#define HAVE_LIMITS_H 1
+#define HAVE_MEMSET 1
+#define HAVE_POW 1
+#define HAVE_SIGNAL 1
+#define HAVE_SQRT 1
+#define HAVE_STDINT_H 1
+#define HAVE_STDIO_H 1
+#define HAVE_STDLIB_H 1
+#define HAVE_STRCHR 1
+#define HAVE_STRING_H 1
+#define HAVE_STRTOL 1
+#define HAVE_STRTOUL 1
+#define HAVE_SYS_STAT_H 1
+#define HAVE_SYS_TYPES_H 1
+#define PACKAGE "unuran"
+#define PACKAGE_BUGREPORT "unuran@statmath.wu.ac.at"
+#define PACKAGE_NAME "unuran"
+#define PACKAGE_STRING "unuran 1.12.0"
+#define PACKAGE_TARNAME "unuran"
+#define PACKAGE_URL ""
+#define PACKAGE_VERSION "1.12.0"
+#define STDC_HEADERS 1
+#define UNUR_ENABLE_INFO 1
+#define VERSION "1.12.0"

@@ -38,9 +38,9 @@
 flowchart TB
     subgraph PY["Python"]
         PC["pysatl-core<br/>SamplingStrategy"]
-        PB["rvgen._ext (nanobind)"]
+        PB["unuran_sampling._ext (nanobind)"]
     end
-    subgraph CPP["C++23 library: rvgen (рабочее имя)"]
+    subgraph CPP["C++23 library: unuran-sampling"]
         API["api/ — Sampler (type-erased), factory, AUTO-выбор метода"]
         M["methods/ — pinv, tdr, arou, hinv, ninv, dgt, dau<br/>Params → setup() → immutable Generator"]
         D["distr/ — concepts + ContinuousView / DiscreteView"]
@@ -60,7 +60,7 @@ flowchart TB
     H --> L
 ```
 
-Правило зависимостей: зависимости только сверху вниз, циклов нет, `legacy` никогда не линкуется в продуктовые target'ы. Это проверяет сам Bazel: у `//third_party/unuran_legacy` стоит `testonly = True` и `visibility = ["//tests:__subpackages__"]`, поэтому зависимость продуктового target'а от него — ошибка анализа, а не договорённость.
+Правило зависимостей: зависимости только сверху вниз, циклов нет, `legacy` никогда не линкуется в продуктовые target'ы. Это проверяет сам Bazel: у `//3rd_party/unuran_legacy` стоит `testonly = True` и `visibility = ["//tests:__subpackages__"]`, поэтому зависимость продуктового target'а от него — ошибка анализа, а не договорённость.
 
 ### 1.2 Ключевые абстракции (эскиз API)
 
@@ -98,14 +98,14 @@ public:
 ### 1.3 Структура репозитория
 
 ```
-rvgen/
+unuran-sampling/
   MODULE.bazel  MODULE.bazel.lock  .bazelversion  .bazelrc  BUILD.bazel
   pyproject.toml  setup.py        # PEP 517 backend, вызывает bazel build //python:_ext
-  rvgen/                          # один Bazel-пакет на слой, visibility по правилу зависимостей
+  unuran-sampling/                # один Bazel-пакет на слой, visibility по правилу зависимостей
     core/  urng/  distr/  numerics/  methods/{pinv,dgt,...}/  api/   # BUILD.bazel + .h + .cpp
   python/                         # nanobind_extension + pure-Python обёртка, .pyi
   tests/{unit,differential,statistical}/
-  third_party/unuran_legacy/      # UNU.RAN 1.12.0 C (BSD-часть), testonly
+  3rd_party/unuran_legacy/      # upstream UNU.RAN 1.12.0, GPL-2.0-or-later, testonly
   bench/  docs/ (adr/, user/, dev/)  .github/workflows/
   LICENSE  NOTICE (атрибуция UNU.RAN, BSD-3)
 ```
@@ -171,7 +171,7 @@ rvgen/
 | Архитектурные границы | `visibility` и `testonly` проверяются при анализе | нет эквивалента; target виден всем | слои из §1.1 и запрет линковать GPL-происхождением legacy-oracle в продукт соблюдаются автоматически |
 | Один граф на все языки | C++, C, Python-расширение, Python-тесты, wheel — одна команда `bazel test //...` | CMake + scikit-build-core + pytest + скрипты-склейки | меньше несогласованных конфигураций (ровно та проблема, что сейчас в pysatl-core: defines продублированы в meson и в `_cffi_build.py`) |
 | Конфигурации | `--config=asan/tsan/opt`, выходы разных конфигураций не смешиваются | отдельные build-директории и presets | sanitizers и бенчмарки как рутинные команды |
-| Анализ влияния | `bazel query 'rdeps(//..., //rvgen/numerics:lobatto)'` | нет штатного | точный ответ «какие тесты затронуты PR» |
+| Анализ влияния | `bazel query 'rdeps(//..., //unuran-sampling/numerics:lobatto)'` | нет штатного | точный ответ «какие тесты затронуты PR» |
 | Масштабирование | рассчитан на monorepo и remote execution | деградирует на больших графах | запас, если PySATL сведёт компоненты в один репозиторий |
 
 **Цена решения (честно, без неё обоснование не выдержит вопросов на защите):**
@@ -237,7 +237,7 @@ CR — единица, которая мержится и сама по себе
 | 1.2 | Toolchains: hermetic LLVM (`toolchains_llvm`) для Linux/macOS, MSVC на Windows; проверка нужных C++23 library features на всех трёх | 6–14 | 1.1 |
 | 1.3 | CI matrix Linux/macOS arm64/Windows: `bazel test //...`, disk/repository cache в GitHub Actions (`bazel-contrib/setup-bazel`) | 10–20 | 1.2 |
 | 1.4 | Sanitizers как `--config=asan|ubsan`, coverage через `bazel coverage` (lcov → Codecov) | 5–10 | 1.3 |
-| 1.5 | `//third_party/unuran_legacy`: C 1.12.0 как `cc_library(testonly = True)` с `visibility` только на `//tests` (oracle) | 5–10 | 1.1 |
+| 1.5 | `//3rd_party/unuran_legacy`: C 1.12.0 как `cc_library(testonly = True)` с `visibility` только на `//tests` (oracle) | 5–10 | 1.1 |
 | 1.6 | Тест-фреймворк (GoogleTest или Catch2 из BCR) + differential harness: replay-URNG, запуск C и C++ на одном U-потоке | 10–18 | 1.5 |
 | 1.7 | Benchmark harness (`google_benchmark` из BCR), сравнение с legacy, артефакты в CI | 4–8 | 1.5 |
 | 1.8 | Dev experience: `compile_commands.json` для clangd/clang-tidy (extractor — выбрать и проверить, см. ADR-004), инструкция для CLion/VS Code | 4–10 | 1.1 |

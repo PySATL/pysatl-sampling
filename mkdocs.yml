@@ -1,0 +1,5 @@
+site_name: unuran-sampling
+nav:
+  - Инфраструктура: index.md
+  - Архитектура: 03-refactoring plans.md
+  - API: 05-api-sketch.md
