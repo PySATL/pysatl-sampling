@@ -15,6 +15,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - uses: bazel-contrib/setup-bazel@0.15.0
         with:
           bazelisk-cache: true
@@ -37,6 +39,8 @@ jobs:
         profile: [asan, ubsan, tsan, coverage]
     steps:
       - uses: actions/checkout@v4
+        with:
+          submodules: true
       - uses: bazel-contrib/setup-bazel@0.15.0
         with:
           repository-cache: true
