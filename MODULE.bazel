@@ -1,0 +1,49 @@
+module(name = "unuran-sampling")
+
+bazel_dep(name = "rules_cc", version = "0.2.14")
+bazel_dep(name = "toolchains_llvm", version = "1.6.0")
+
+bazel_dep(name = "googletest", version = "1.17.0", dev_dependency = True)
+bazel_dep(name = "google_benchmark", version = "1.9.4", dev_dependency = True)
+
+bazel_dep(name = "platforms", version = "1.0.0")
+
+llvm = use_extension("@toolchains_llvm//toolchain/extensions:llvm.bzl", "llvm")
+llvm.toolchain(
+    name = "llvm_toolchain",
+    cxx_standard = {"": "c++23"},
+    extra_cxx_flags = {"darwin-aarch64": [
+        "-nostdinc++",
+        "-iwithsysroot",
+        "/usr/include/c++/v1",
+    ]},
+    llvm_versions = {"": "19.1.7"},
+)
+use_repo(llvm, "llvm_toolchain", "llvm_toolchain_llvm")
+
+sysroot = use_repo_rule("@toolchains_llvm//toolchain:sysroot.bzl", "sysroot")
+
+sysroot(
+    name = "linux_sysroot",
+    sha256 = "f851add76bdae472fb6c94b4f920bc4a132d85ac607951391297f636af7e934e",
+    url = "https://commondatastorage.googleapis.com/chrome-linux-sysroot/f851add76bdae472fb6c94b4f920bc4a132d85ac607951391297f636af7e934e",
+)
+
+llvm.sysroot(
+    name = "llvm_toolchain",
+    label = "@linux_sysroot//sysroot",
+    targets = ["linux-x86_64"],
+)
+
+sysroot(
+    name = "macos_sdk",
+    sha256 = "c15cf0f3f17d714d1aa5a642da8e118db53d79429eb015771ba816aa7c6c1cbd",
+    strip_components = 1,
+    url = "https://github.com/joseluisq/macosx-sdks/releases/download/15.5/MacOSX15.5.sdk.tar.xz",
+)
+
+llvm.sysroot(
+    name = "llvm_toolchain",
+    label = "@macos_sdk//sysroot",
+    targets = ["darwin-aarch64"],
+)

@@ -1,0 +1,4 @@
+[submodule "3rd_party/unuran_legacy/pysatl-unuran"]
+	path = 3rd_party/unuran_legacy/pysatl-unuran
+	url = https://github.com/PySATL/unuran.git
+	branch = main

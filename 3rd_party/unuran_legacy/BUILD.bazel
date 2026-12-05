@@ -1,0 +1,19 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+_SRC = "pysatl-unuran/unuran/src"
+
+cc_library(
+    name = "unuran_legacy",
+    testonly = True,
+    srcs = glob(
+        [_SRC + "/**/*.c"],
+        allow_empty = False,
+    ),
+    hdrs = ["config.h"] + glob([_SRC + "/**/*.h"]),
+    includes = [
+        ".",
+        _SRC,
+    ],
+    local_defines = ["HAVE_CONFIG_H"],
+    visibility = ["//tests:__subpackages__"],
+)

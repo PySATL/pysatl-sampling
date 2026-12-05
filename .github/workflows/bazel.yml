@@ -1,0 +1,60 @@
+name: Bazel
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2022]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: bazel-contrib/setup-bazel@0.15.0
+        with:
+          bazelisk-cache: true
+          disk-cache: ${{ matrix.os }}
+          repository-cache: true
+      - run: bazel test --lockfile_mode=error //...
+      - if: runner.os == 'Linux'
+        run: |
+          bazel run --config=opt //tests/benchmarks:unuran-sampling-benchmark -- --benchmark_out="$GITHUB_WORKSPACE/benchmark.json" --benchmark_out_format=json
+      - if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sampling-benchmark
+          path: benchmark.json
+  instrumentation:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: [asan, ubsan, tsan, coverage]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - uses: bazel-contrib/setup-bazel@0.15.0
+        with:
+          repository-cache: true
+          disk-cache: ${{ matrix.profile }}
+      - if: matrix.profile != 'coverage'
+        run: bazel test --config=${{ matrix.profile }} //...
+      - if: matrix.profile == 'coverage'
+        run: |
+          bazel coverage --instrumentation_filter='//tests' --instrument_test_targets //tests/legacy_comparison:unuran-sampling-legacy-comparison-test
+          cp "$(bazel info output_path)/_coverage/_coverage_report.dat" coverage.lcov
+          grep -q '^DA:' coverage.lcov
+      - if: matrix.profile == 'coverage'
+        uses: codecov/codecov-action@v5
+        with:
+          files: coverage.lcov
+          disable_search: true
+          token: ${{ secrets.CODECOV_TOKEN }}

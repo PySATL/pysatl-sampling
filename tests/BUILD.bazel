@@ -1,0 +1,12 @@
+load("@rules_cc//cc:defs.bzl", "cc_library")
+
+cc_library(
+    name = "legacy_test_support",
+    testonly = True,
+    hdrs = ["legacy_test_support.h"],
+    visibility = [
+        "//tests/benchmarks:__pkg__",
+        "//tests/legacy_comparison:__pkg__",
+    ],
+    deps = ["//3rd_party/unuran_legacy"],
+)

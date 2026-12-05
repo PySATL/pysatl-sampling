@@ -1,0 +1,11 @@
+load("@rules_cc//cc:defs.bzl", "cc_binary")
+
+cc_binary(
+    name = "unuran-sampling-benchmark",
+    testonly = True,
+    srcs = ["sampling_benchmark.cc"],
+    deps = [
+        "//tests:legacy_test_support",
+        "@google_benchmark//:benchmark_main",
+    ],
+)
